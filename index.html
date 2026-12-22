@@ -187,7 +187,7 @@ $('admin').onclick=async()=>{
  const m=input('',{type:'email',maxLength:120}),p=input('',{type:'password',maxLength:100});
  dialog('Admin-Anmeldung',[field('E-Mail',m),field('Passwort',p)],async()=>{
   const {error}=await sb.auth.signInWithPassword({email:m.value.trim(),password:p.value});
-  if(error)return say('Anmeldung fehlgeschlagen: E-Mail oder Passwort falsch.');
+  if(error)return say('Anmeldung fehlgeschlagen: '+(/invalid login/i.test(error.message)?'E-Mail oder Passwort falsch.':error.message));
   canEdit=admin=true;say('Angemeldet. Tippe auf eine Position, um sie zu bearbeiten.');render()})};
 $('exp').onclick=()=>{const data=JSON.stringify({club,roles:D.roles,tasks:D.tasks},null,1);
  const a=h('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:'organigramm.json'});document.body.append(a);a.click();a.remove();say('Sicherung gespeichert.')};
@@ -202,14 +202,14 @@ let sb=null;
 (async()=>{
  const C=window.ORG_CONFIG||{};
  if(!C.url||!C.key||!window.supabase){render();return say('Noch nicht eingerichtet: Trage in config.js Projekt-URL und Schlüssel ein (siehe README).')}
- sb=window.supabase.createClient(C.url,C.key);
+ sb=window.supabase.createClient(String(C.url).trim().replace(/\/(rest|auth|realtime|storage)\/v1.*$/,'').replace(/\/+$/,''),String(C.key).trim());
  try{canEdit=!!(await sb.auth.getSession()).data.session}catch{}
  sb.auth.onAuthStateChange((e,ses)=>{if(!ses&&canEdit){canEdit=admin=false;render()}});
  const apply=(col,id,val)=>{D[col]??={};val?D[col][id]=val:delete D[col][id]};
  let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(render,150)};
  const {data,error}=await sb.from('org_data').select('col,id,data');
  if(error)say('Daten konnten nicht geladen werden: '+error.message);
- else{say('');D={roles:{},tasks:{},meta:{}};for(const r of data)apply(r.col,r.id,r.data)}
+ else{say(data.length?'':'Die Datenbank ist leer. Führe seed.sql im Supabase SQL Editor aus.');D={roles:{},tasks:{},meta:{}};for(const r of data)apply(r.col,r.id,r.data)}
  render();
  sb.channel('org').on('postgres_changes',{event:'*',schema:'public',table:'org_data'},p=>{
   if(p.eventType==='DELETE')apply(p.old.col,p.old.id,null);else apply(p.new.col,p.new.id,p.new.data);later()}).subscribe();

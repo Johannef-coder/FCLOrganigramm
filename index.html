@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vereins-Organigramm</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><meta name="theme-color" content="#178131"><meta name="claude:search" content="Organigramm und Zuständigkeiten für einen Fußballverein. Admins pflegen mit PIN Positionen, Personen, Bereiche, mehrfache Unterstellungen und Tätigkeiten.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4f6f4;--card:#fff;--ink:#14261b;--mut:#56655b;--line:#b7c5bb;--g:#178131;--r:#E72319;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101712;--card:#1a241d;--ink:#e9f0ea;--mut:#a2b2a7;--line:#415246}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101712;--card:#1a241d;--ink:#e9f0ea;--mut:#a2b2a7;--line:#415246}
+html{scroll-padding-top:env(safe-area-inset-top,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
+header{background:var(--g);color:#fff;padding:16px;border-bottom:6px solid var(--r)}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0}
+h1{font-size:2rem}h2{margin:24px 0 10px}h3{color:var(--g);margin:18px 0 8px;font-size:1.3rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:start}
+header .row{margin-top:10px}
+button,input,summary{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 12px;background:var(--card);color:var(--ink);cursor:pointer}
+main{padding:16px;max-width:1200px;margin:auto}
+details{position:relative}summary.on{border-color:var(--r);border-width:2px}
+details>div{position:absolute;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px;width:max-content;max-width:80vw;max-height:50vh;overflow:auto}
+details label,fieldset label{display:block;padding:3px 0}
+#tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:start}
+ul{list-style:none;margin:0;padding:0 0 0 22px}
+li{position:relative;padding-top:10px}
+li::before{content:"";position:absolute;left:-12px;top:0;bottom:0;border-left:3px solid var(--g)}
+li:last-child::before{bottom:auto;height:34px}
+li::after{content:"";position:absolute;left:-12px;top:34px;width:12px;border-top:3px solid var(--g)}
+li.ghost::after{border-top:3px dashed var(--r)}
+.node{width:100%;text-align:left;background:var(--card);border:2px solid var(--g);border-radius:6px;padding:8px 10px;overflow-wrap:anywhere;hyphens:auto;cursor:default}
+.node.ref{border:2px dashed var(--r)}
+button.node{cursor:pointer}.node b,.node span,.node small{display:block}.node small{color:var(--mut)}
+.node.top{background:var(--g);color:#fff}.node.top small{color:#fff}
+.dim{filter:grayscale(1);color:var(--mut)!important;background:var(--bg)!important;border-style:dashed}.dim small{color:var(--mut)!important}
+.area{background:var(--card);border-left:5px solid var(--g);border-radius:6px;padding:8px 12px;margin-bottom:10px;break-inside:avoid}
+.task{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid var(--line);padding:5px 0}
+dialog{background:var(--card);color:var(--ink);border:2px solid var(--g);border-radius:8px;width:min(94vw,420px)}
+dialog>form>label{display:block}dialog input:not([type=checkbox]){width:100%}
+fieldset{border:1px solid var(--line);margin:8px 0;max-height:30vh;overflow:auto}
+.del{color:var(--r);border-color:var(--r)}
+.tasks{list-style:disc;margin:6px 0 0;padding:0 0 0 20px;border-top:1px solid var(--line)}
+.tasks li{padding:3px 0}.tasks li::before,.tasks li::after{display:none}
+.tasks summary{display:inline;border:0;padding:0;background:none;text-decoration:underline dotted;text-underline-offset:3px}
+.tasks details>div{position:static;width:auto;max-width:none;max-height:none;border:0;background:none;padding:2px 0 4px;color:var(--mut)}
+.tasks p{margin:0}
+@media print{@page{size:A4 landscape;margin:10mm}:root{--bg:#fff;--card:#fff;--ink:#000;--mut:#333}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}header .row,.adm,#msg,#filter,.tasks button{display:none!important}#tree{grid-template-columns:repeat(4,1fr);gap:10px;font-size:12px}li,.node{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1 id="club">Vereins-Organigramm</h1><div class="row"><button id="admin">Admin anmelden</button><button id="exp">Daten sichern</button><button id="imp" class="adm">Sicherung laden</button><input id="file" type="file" accept=".json" hidden></div></header>
+<main><p id="msg" role="status">Lade …</p>
+<div class="row" id="filter"></div>
+<h2>Organigramm</h2><div class="row adm" id="tools"></div>
+<div id="tree"></div>
+<h2>Zuständigkeiten</h2><div id="list"></div></main>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+let db=null,dl=null,admin=false,canEdit=false,club='',localPin=null,D={roles:{},tasks:{},meta:{}};
+const uid=()=>'x'+Math.random().toString(36).slice(2,10);
+const say=t=>$('msg').textContent=t;
+function h(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e}
+const btn=(t,fn,c='')=>h('button',{type:'button',textContent:t,onclick:fn,className:c});
+const many=(x,k)=>x?.[k+'s']??(x?.[k]?[x[k]]:[]);
+const ps=x=>many(x,'person'),ar=x=>many(x,'area');
+const par=r=>many(r,'parent').filter(i=>D.roles[i]);
+const rol=t=>many(t,'role').filter(i=>D.roles[i]);
+/* ohne gewählte Position zählt jede Position der eingetragenen Personen */
+const tro=t=>rol(t).length?rol(t):Object.keys(D.roles).filter(i=>ps(D.roles[i]).some(p=>ps(t).includes(p)));
+const who=t=>ps(t).length?ps(t):[...new Set(rol(t).flatMap(i=>ps(D.roles[i])))];
+const uniq=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'de'));
+const persons=()=>uniq([...Object.values(D.roles),...Object.values(D.tasks)].flatMap(ps));
+const areas=()=>uniq([...Object.values(D.roles),...Object.values(D.tasks)].flatMap(ar));
+const tar=t=>ar(t).length?ar(t):uniq(rol(t).flatMap(i=>ar(D.roles[i])));
+const roleList=()=>Object.entries(D.roles).sort((a,b)=>a[1].title.localeCompare(b[1].title,'de'));
+const names=ids=>ids.map(i=>D.roles[i].title).join(', ');
+async function save(col,id,val){
+ if(!sb)return say('Nicht verbunden.');
+ try{
+  const r=val?await sb.from('org_data').upsert({col,id,data:val}):await sb.from('org_data').delete().eq('col',col).eq('id',id);
+  if(r.error)throw r.error;
+  D[col]??={};val?D[col][id]=val:delete D[col][id];render();say('Gespeichert.')
+ }catch(e){say('Nicht gespeichert. Bist du angemeldet? ('+(e.message||e)+')')}
+}
+/* Filter: innerhalb einer Gruppe ODER, zwischen Gruppen UND */
+const F={a:new Set(),p:new Set(),r:new Set(),t:new Set()};
+const ok=(set,list)=>!set.size||list.some(v=>set.has(v));
+const match=t=>ok(F.a,tar(t))&&ok(F.p,who(t))&&ok(F.r,tro(t))&&ok(F.t,[t.name]);
+const hit=i=>ok(F.r,[i])&&((!F.a.size&&!F.p.size&&!F.t.size)||(!F.t.size&&ok(F.a,ar(D.roles[i]))&&ok(F.p,ps(D.roles[i])))||Object.values(D.tasks).some(t=>tro(t).includes(i)&&match(t)));
+const boxes={};
+for(const [k,label] of [['a','Bereich'],['p','Person'],['r','Position'],['t','Tätigkeit']]){
+ const sum=h('summary'),list=h('div');boxes[k]={label,sum,list};$('filter').append(h('details',{name:'f'},sum,list))}
+$('filter').append(btn('Filter zurücksetzen',()=>{Object.values(F).forEach(s=>s.clear());render()}));
+function filters(){
+ const opts={a:areas().map(v=>[v,v]),p:persons().map(v=>[v,v]),r:roleList().map(([i,r])=>[i,r.title]),t:uniq(Object.values(D.tasks).map(t=>t.name)).map(v=>[v,v])};
+ for(const k in boxes){const {label,sum,list}=boxes[k],set=F[k];
+  for(const v of set)if(!opts[k].some(o=>o[0]===v))set.delete(v);
+  sum.textContent=label+(set.size?' ('+set.size+')':'');sum.className=set.size?'on':'';
+  const y=list.scrollTop;
+  list.replaceChildren(...opts[k].map(([v,text])=>h('label',{},h('input',{type:'checkbox',checked:set.has(v),onchange:e=>{e.target.checked?set.add(v):set.delete(v);render()}}),' '+text)));list.scrollTop=y}
+}
+function chart(){
+ const kids=p=>roleList().filter(([,r])=>p?par(r).includes(p):!par(r).length),seen=new Set();
+ const card=(i,r,cls,note)=>h(admin?'button':'div',{className:'node'+cls+(hit(i)?'':' dim'),onclick:admin?()=>editRole(i):null},
+  h('b',{textContent:r.title}),h('span',{textContent:ps(r).join(', ')||'unbesetzt'}),
+  ar(r).length&&!note?h('small',{textContent:'Bereich: '+ar(r).join(', ')}):null,note?h('small',{textContent:note}):null);
+ const branch=p=>{const c=kids(p);return c.length?h('ul',{},...c.map(([i,r])=>{
+  /* Unterbau nur bei der ersten Unterstellung, sonst gestrichelter Verweis */
+  if(par(r)[0]!==p||seen.has(i))return h('li',{className:'ghost'},card(i,r,' ref','Auch unter: '+names(par(r).filter(x=>x!==p))));
+  seen.add(i);return h('li',{},card(i,r,'',par(r).length>1?'Untersteht: '+names(par(r)):''),branch(i))})):null};
+ const cols=kids('').map(([i,r])=>(seen.add(i),h('div',{},card(i,r,' top'),branch(i))));
+ $('tree').replaceChildren(...(cols.length?cols:[h('p',{textContent:'Noch keine Positionen. Ein Admin kann sie anlegen.'})]))
+}
+function list(){
+ const T=Object.entries(D.tasks),R=roleList(),out=[];
+ const card=(title,info,tasks,me)=>h('div',{className:'area'},h('b',{textContent:title}),...info.map(x=>h('div',{textContent:x})),
+  tasks.length?h('ul',{className:'tasks'},...tasks.map(([i,t])=>{const other=who(t).filter(n=>n!==me);
+   return h('li',{},h('details',{},h('summary',{textContent:t.name}),h('div',{},
+    h('p',{textContent:'Geteilt mit: '+(other.join(', ')||'niemandem')}),
+    h('p',{textContent:'Bereich: '+(tar(t).join(', ')||'keiner')}),
+    admin?btn('Bearbeiten',()=>editTask(i)):null)))})):h('div',{className:'task',textContent:'Keine Tätigkeiten'}));
+ /* Filter wählen Personen aus, angezeigt werden alle ihre Tätigkeiten */
+ /* Reihenfolge: höchste Ebene zuerst, darin nach Position, dann nach Name */
+ const depth=(i,seen=[])=>{const up=par(D.roles[i]).filter(x=>!seen.includes(x));return up.length?1+Math.min(...up.map(x=>depth(x,[...seen,i]))):0};
+ const rank=p=>R.reduce((best,[i,r],n)=>ps(r).includes(p)?Math.min(best,depth(i)*1000+n):best,1e9);
+ for(const p of persons().sort((a,b)=>rank(a)-rank(b))){
+  const held=R.filter(([,r])=>ps(r).includes(p)),mine=T.filter(([,t])=>who(t).includes(p));
+  const A=uniq(held.flatMap(([,r])=>ar(r)));
+  if(!ok(F.p,[p])||!ok(F.a,[...A,...mine.flatMap(([,t])=>ar(t))])||!ok(F.r,[...held.map(x=>x[0]),...mine.flatMap(([,t])=>rol(t))])||!ok(F.t,mine.map(([,t])=>t.name)))continue;
+  out.push(card(p,[held.length?'Position: '+held.map(([,r])=>r.title).join(', '):'Ohne Position'],mine.filter(([,t])=>ok(F.t,[t.name])),p))}
+ const free=T.filter(([,t])=>!who(t).length&&match(t));
+ if(free.length)out.push(card('Noch keiner Person zugewiesen',[],free));
+ $('list').replaceChildren(...(out.length?out:[h('p',{textContent:'Keine Treffer.'})]))
+}
+function render(){
+ document.querySelectorAll('.adm').forEach(e=>e.style.display=admin?'':'none');
+ $('admin').textContent=admin?'Abmelden':(canEdit?'Bearbeiten':'Admin-Anmeldung');
+ club=D.meta?.club?.name||'';$('club').textContent=club||'Vereins-Organigramm';
+ $('tools').replaceChildren(btn('Position hinzufügen',()=>editRole()),btn('Tätigkeit hinzufügen',()=>editTask()),btn('Verein umbenennen',rename),btn('Vorlage Kreisklasse ergänzen',template));
+ filters();chart();list()
+}
+function dialog(title,fields,ok,extra){
+ const d=$('dlg'),f=h('form',{},h('h2',{textContent:title}),...fields,h('div',{className:'row'},h('button',{textContent:'Speichern'}),btn('Abbrechen',()=>d.close()),extra));
+ f.onsubmit=e=>{e.preventDefault();d.close();ok()};d.replaceChildren(f);d.showModal()}
+const input=(v='',o={})=>h('input',{value:v,required:true,maxLength:80,...o});
+const field=(t,e)=>h('label',{textContent:t},e);
+function picker(label,opts,sel,free){
+ const b=opts.map(([v,text])=>[h('input',{type:'checkbox',value:v,checked:sel.includes(v)}),text]);
+ const neu=free?h('input',{placeholder:'Neu (mehrere mit Komma)',maxLength:200}):null;
+ return{el:h('fieldset',{},h('legend',{textContent:label}),...b.map(([c,text])=>h('label',{},c,' '+text)),neu),
+  get:()=>[...new Set([...b.filter(([c])=>c.checked).map(([c])=>c.value),...(neu?.value.split(',').map(s=>s.trim()).filter(Boolean)??[])])]}}
+const same=v=>v.map(x=>[x,x]);
+function editRole(id){
+ const r=D.roles[id]||{title:''},skip=new Set(id?[id]:[]);
+ const down=i=>Object.entries(D.roles).forEach(([c,x])=>{if(par(x).includes(i)&&!skip.has(c)){skip.add(c);down(c)}});if(id)down(id);
+ const t=input(r.title),p=picker('Personen',same(persons()),ps(r),true),a=picker('Bereiche',same(areas()),ar(r),true),
+  u=picker('Untersteht (mehrere möglich, leer = Spitze)',roleList().filter(([i])=>!skip.has(i)).map(([i,x])=>[i,x.title]),par(r));
+ let sure=false;
+ const del=id?btn('Löschen',async()=>{if(!sure){sure=true;del.textContent='Wirklich löschen?';return}
+  $('dlg').close();
+  for(const [c,x] of Object.entries(D.roles))if(par(x).includes(id))await save('roles',c,{title:x.title,areas:ar(x),persons:ps(x),parents:[...new Set([...par(x),...par(r)])].filter(i=>i!==id)});
+  await save('roles',id,null)},'del'):null;
+ dialog(id?'Position bearbeiten':'Neue Position',[field('Position',t),u.el,a.el,p.el],()=>save('roles',id||uid(),{title:t.value.trim(),areas:a.get(),persons:p.get(),parents:u.get()}),del)}
+function editTask(id){
+ const x=D.tasks[id]||{name:''},n=input(x.name),r=picker('Positionen',roleList().map(([i,v])=>[i,v.title]),rol(x)),p=picker('Personen (leer = alle Inhaber der Positionen)',same(persons()),ps(x),true),a=picker('Bereiche (leer = Bereiche der Positionen)',same(areas()),ar(x),true);
+ dialog(id?'Tätigkeit bearbeiten':'Neue Tätigkeit',[field('Tätigkeit',n),p.el,a.el,r.el],()=>save('tasks',id||uid(),{name:n.value.trim(),roles:r.get(),persons:p.get(),areas:a.get()}),id?btn('Löschen',()=>{$('dlg').close();save('tasks',id,null)},'del'):null)}
+function rename(){const n=input(club);dialog('Verein umbenennen',[field('Vereinsname',n)],async()=>{await save('meta','club',{name:n.value});if(!db){club=n.value;render()}})}
+async function template(){
+ const R=[['vs','Vorstand Sport','Vorstand|Sport'],['vf','Vorstand Finanzen','Vorstand|Finanzen'],['vv','Vorstand Verwaltung','Vorstand|Verwaltung'],['vm','Vorstand Marketing','Vorstand|Marketing'],
+ ['sv','Spielausschussvorsitzender','Spielausschuss|Sport','vs'],['tr','Trainer 1. Mannschaft','Sport','sv'],['bt','Betreuer','Sport','tr'],
+ ['jl','Jugendleitung','Jugend','vs'],['js','stellv. Jugendleitung','Jugend','jl'],['jt','Jugendtrainer','Jugend','jl|js'],
+ ['ka','Kassierer','Finanzen','vf'],['sf','Schriftführer','Verwaltung','vv'],['pw','Platzwart','Sportgelände','vv'],['pr','Pressewart','Marketing','vm']];
+ const ids={};
+ for(const [k,title,a,p] of R){const found=Object.entries(D.roles).find(([,r])=>r.title===title);ids[k]=found?found[0]:uid();
+  if(!found)await save('roles',ids[k],{title,areas:a.split('|'),persons:[],parents:p?p.split('|').map(x=>ids[x]):[]})}
+ const T=[['Spielerpässe und DFBnet','sv'],['Training leiten','tr|jt'],['Trikots und Material organisieren','bt'],['Jugendtrainer koordinieren','jl|js'],['Mitgliedsbeiträge einziehen','ka'],['Protokolle führen','sf'],['Platz mähen und abkreiden','pw'],['Spielberichte veröffentlichen','pr'],['Sponsoren betreuen','vm']];
+ for(const [name,k] of T)if(!Object.values(D.tasks).some(t=>t.name===name))await save('tasks',uid(),{name,roles:k.split('|').map(x=>ids[x]),persons:[]})}
+async function hash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('org:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('admin').onclick=async()=>{
+ if(admin){admin=false;canEdit=false;await sb?.auth.signOut();say('Abgemeldet.');return render()}
+ if(canEdit){admin=true;say('Bearbeitungsmodus aktiv. Tippe auf eine Position, um sie zu bearbeiten.');return render()}
+ const m=input('',{type:'email',maxLength:120}),p=input('',{type:'password',maxLength:100});
+ dialog('Admin-Anmeldung',[field('E-Mail',m),field('Passwort',p)],async()=>{
+  const {error}=await sb.auth.signInWithPassword({email:m.value.trim(),password:p.value});
+  if(error)return say('Anmeldung fehlgeschlagen: E-Mail oder Passwort falsch.');
+  canEdit=admin=true;say('Angemeldet. Tippe auf eine Position, um sie zu bearbeiten.');render()})};
+$('exp').onclick=()=>{const data=JSON.stringify({club,roles:D.roles,tasks:D.tasks},null,1);
+ const a=h('a',{href:URL.createObjectURL(new Blob([data],{type:'application/json'})),download:'organigramm.json'});document.body.append(a);a.click();a.remove();say('Sicherung gespeichert.')};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ let n;try{n=JSON.parse(await file.text());if(!n.roles||!n.tasks)throw 0}catch{return say('Die Datei ist keine gültige Sicherung.')}
+ dialog('Aktuellen Stand ersetzen?',[],async()=>{
+  for(const c of ['roles','tasks']){for(const i of Object.keys(D[c]))if(!n[c][i])await save(c,i,null);for(const [i,v] of Object.entries(n[c]))await save(c,i,v)}
+  if(n.club){await save('meta','club',{name:n.club});if(!db){club=n.club;render()}}})};
+let sb=null;
+(async()=>{
+ const C=window.ORG_CONFIG||{};
+ if(!C.url||!C.key||!window.supabase){render();return say('Noch nicht eingerichtet: Trage in config.js Projekt-URL und Schlüssel ein (siehe README).')}
+ sb=window.supabase.createClient(C.url,C.key);
+ try{canEdit=!!(await sb.auth.getSession()).data.session}catch{}
+ sb.auth.onAuthStateChange((e,ses)=>{if(!ses&&canEdit){canEdit=admin=false;render()}});
+ const apply=(col,id,val)=>{D[col]??={};val?D[col][id]=val:delete D[col][id]};
+ let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(render,150)};
+ const {data,error}=await sb.from('org_data').select('col,id,data');
+ if(error)say('Daten konnten nicht geladen werden: '+error.message);
+ else{say('');D={roles:{},tasks:{},meta:{}};for(const r of data)apply(r.col,r.id,r.data)}
+ render();
+ sb.channel('org').on('postgres_changes',{event:'*',schema:'public',table:'org_data'},p=>{
+  if(p.eventType==='DELETE')apply(p.old.col,p.old.id,null);else apply(p.new.col,p.new.id,p.new.data);later()}).subscribe();
+})();
+</script>
+</body>
+</html>
